@@ -1,0 +1,33 @@
+# 通达信配置
+tdx:
+  # 通达信安装路径
+  install_path: "D:/Tdx64"
+  # Python 插件路径
+  plugin_path: "D:/Tdx64/PYPlugins/sys"
+  # 数据刷新间隔 (秒)
+  refresh_interval: 5
+  # 默认超时 (毫秒)
+  timeout: 60000
+
+# LOSter AI 配置
+loster:
+  # API 端点
+  api_endpoint: "http://localhost:3000"
+  # WebSocket 端点
+  ws_endpoint: "ws://localhost:3000/ws"
+  # API Key (可选)
+  api_key: ""
+  # 技能名称
+  skill_name: "tdx-los"
+
+# 服务器配置
+server:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/tdx-loster.log"

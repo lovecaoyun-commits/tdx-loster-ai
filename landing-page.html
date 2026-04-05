@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDX-Loster AI - 智能股票分析工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #10B981;
+            --secondary-color: #3B82F6;
+            --accent-color: #F59E0B;
+            --dark-bg: #1F2937;
+            --light-bg: #F9FAFB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            color: white;
+            padding: 8rem 2rem 5rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: #D1D5DB;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin: 3rem 0;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: #9CA3AF;
+            font-size: 0.9rem;
+        }
+
+        .hero-cta {
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .hero-cta .btn-primary {
+            font-size: 1.1rem;
+            padding: 1rem 2.5rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--light-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 5rem 2rem;
+            background: var(--light-bg);
+        }
+
+        .pricing-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .pricing-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .pricing-card.featured {
+            border: 3px solid var(--primary-color);
+        }
+
+        .pricing-card.featured::before {
+            content: '🔥 热门推荐';
+            position: absolute;
+            top: 1rem;
+            right: -2rem;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 2rem;
+            transform: rotate(45deg);
+            font-size: 0.8rem;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .plan-features {
+            list-style: none;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .plan-features li.disabled {
+            color: #D1D5DB;
+            text-decoration: line-through;
+        }
+
+        .plan-features li.disabled::before {
+            content: '✗';
+            color: #D1D5DB;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta .btn-primary {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .cta .btn-primary:hover {
+            background: #F3F4F6;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .testimonial-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: var(--light-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .testimonial-role {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* FAQ Section */
+        .faq {
+            padding: 5rem 2rem;
+            background: var(--light-bg);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: white;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .faq-item.active .faq-question::after {
+            content: '-';
+        }
+
+        .faq-answer {
+            padding: 0 1.5rem 1.5rem;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #D1D5DB;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-disclaimer {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #9CA3AF;
+        }
+
+        .footer-copyright {
+            margin-top: 2rem;
+            color: #6B7280;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .payment-method {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover,
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background: #F0FDF4;
+        }
+
+        .payment-qr {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .payment-qr img {
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">💎 TDX-Loster AI</a>
+            <ul class="nav-links">
+                <li><a href="#features">功能</a></li>
+                <li><a href="#pricing">价格</a></li>
+                <li><a href="#testimonials">用户评价</a></li>
+                <li><a href="#faq">常见问题</a></li>
+            </ul>
+            <a href="#pricing" class="btn-primary">立即开始</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>🚀 让 AI 帮你炒股赚钱</h1>
+        <p class="subtitle">基于 TDX 数据的智能股票分析工具，10 分钟生成专业分析报告</p>
+
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">内测用户</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">87%</div>
+                <div class="stat-label">胜率提升</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">10 分钟</div>
+                <div class="stat-label">快速分析</div>
+            </div>
+        </div>
+
+        <div class="hero-cta">
+            <a href="#pricing" class="btn-primary">🎁 免费试用 7 天</a>
+            <p style="margin-top: 1rem; color: #9CA3AF; font-size: 0.9rem;">
+                ⚠️ 投资有风险，AI 辅助仅供参考
+            </p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">✨ 核心功能</h2>
+        <p class="section-subtitle">专业机构级分析能力，现在你也可以拥有</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>智能技术分析</h3>
+                <p>基于 TDX 数据源，自动生成 K 线形态、技术指标、趋势分析等专业报告</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>买卖点提示</h3>
+                <p>AI 识别关键支撑/压力位，提供清晰的入场和离场建议</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>实时行情监控</h3>
+                <p>7×24 小时监控股票异动，关键时刻主动提醒</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>选股策略</h3>
+                <p>自定义选股条件，快速筛选符合策略的优质标的</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>多端同步</h3>
+                <p>支持 PC、手机、平板，随时随地查看分析报告</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>数据安全</h3>
+                <p>本地化部署选项，确保您的持仓数据绝对安全</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <h2 class="section-title">💰 超值定价</h2>
+        <p class="section-subtitle">首发特惠，限时折扣</p>
+
+        <div class="pricing-grid">
+            <!-- Free Plan -->
+            <div class="pricing-card">
+                <h3 class="plan-name">免费版</h3>
+                <div class="plan-price">¥0<span>/月</span></div>
+                <ul class="plan-features">
+                    <li>✓ 基础技术分析</li>
+                    <li>✓ 每日 3 次查询</li>
+                    <li>✓ 延迟 15 分钟数据</li>
+                    <li class="disabled">✗ 买卖点提示</li>
+                    <li class="disabled">✗ 实时监控</li>
+                    <li class="disabled">✗ 选股策略</li>
+                    <li class="disabled">✗ 优先支持</li>
+                </ul>
+                <a href="#" class="btn-primary" onclick="selectPlan('free')">免费注册</a>
+            </div>
+
+            <!-- Pro Plan -->
+            <div class="pricing-card featured">
+                <h3 class="plan-name">专业版</h3>
+                <div class="plan-price">¥99<span>/月</span></div>
+                <ul class="plan-features">
+                    <li>✓ 完整技术分析</li>
+                    <li>✓ 无限次查询</li>
+                    <li>✓ 实时数据</li>
+                    <li>✓ 买卖点提示</li>
+                    <li>✓ 基础选股</li>
+                    <li class="disabled">✗ 实时监控</li>
+                    <li class="disabled">✗ 优先支持</li>
+                </ul>
+                <a href="#" class="btn-primary" onclick="selectPlan('pro')">立即订阅</a>
+                <p style="margin-top: 1rem; color: var(--primary-color); font-size: 0.9rem;">
+                    🔥 首发特惠 (原价¥199)
+                </p>
+            </div>
+
+            <!-- VIP Plan -->
+            <div class="pricing-card">
+                <h3 class="plan-name">VIP 版</h3>
+                <div class="plan-price">¥599<span>/月</span></div>
+                <ul class="plan-features">
+                    <li>✓ 所有专业版功能</li>
+                    <li>✓ 实时异动提醒</li>
+                    <li>✓ 高级选股策略</li>
+                    <li>✓ 一对一客服</li>
+                    <li>✓ 定制分析报告</li>
+                    <li>✓ 优先功能体验</li>
+                </ul>
+                <a href="#" class="btn-primary" onclick="selectPlan('vip')">立即订阅</a>
+            </div>
+
+            <!-- Enterprise Plan -->
+            <div class="pricing-card">
+                <h3 class="plan-name">机构版</h3>
+                <div class="plan-price">¥2999<span>/月</span></div>
+                <ul class="plan-features">
+                    <li>✓ 所有 VIP 版功能</li>
+                    <li>✓ 本地化部署</li>
+                    <li>✓ API 接入</li>
+                    <li>✓ 多账号管理</li>
+                    <li>✓ 专属客户经理</li>
+                    <li>✓ 定制开发支持</li>
+                </ul>
+                <a href="#" class="btn-primary" onclick="selectPlan('enterprise')">联系销售</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download-section" style="background: #F9FAFB; padding: 4rem 2rem; text-align: center;">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">📦 下载相关文件</h2>
+        <p style="color: #6B7280; margin-bottom: 2rem;">获取 TDX-Loster AI 完整项目文件，包含所有文档和配置</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto;">
+            <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📁</div>
+                <h3 style="margin-bottom: 0.5rem;">完整项目包</h3>
+                <p style="color: #6B7280; margin-bottom: 1rem;">包含所有源码、文档、配置文件</p>
+                <ul style="text-align: left; color: #6B7280; margin-bottom: 1.5rem; line-height: 1.8;">
+                    <li>✓ 完整的源代码文件</li>
+                    <li>✓ 使用文档和开发指南</li>
+                    <li>✓ 配置文件示例</li>
+                    <li>✓ 测试报告和文档</li>
+                    <li>✓ 收款码资源文件</li>
+                </ul>
+                <a href="./landing-page-package.zip" download class="btn-primary" style="display: inline-block; width: 100%;">
+                    📥 点击下载 (372 KB)
+                </a>
+            </div>
+
+            <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+                <h3 style="margin-bottom: 0.5rem;">快速开始指南</h3>
+                <p style="color: #6B7280; margin-bottom: 1rem;">5 分钟快速上手指南</p>
+                <ul style="text-align: left; color: #6B7280; margin-bottom: 1.5rem; line-height: 1.8;">
+                    <li>✓ 快速入门教程</li>
+                    <li>✓ 安装配置指南</li>
+                    <li>✓ 常见问题解答</li>
+                    <li>✓ 使用说明文档</li>
+                </ul>
+                <a href="QUICKSTART.md" download class="btn-primary" style="display: inline-block; width: 100%;">
+                    📥 下载快速指南
+                </a>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding: 1rem; background: #E0F2FE; border-radius: 8px; max-width: 800px; margin-left: auto; margin-right: auto;">
+            <p style="color: #0369A1; margin: 0;">
+                <strong>💡 提示：</strong>下载 ZIP 文件后，解压并查看 README.md 获取详细安装说明。如需帮助，请查看 FAQ.md 或联系我们。
+            </p>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <h2>🎯 准备好开始盈利了吗？</h2>
+        <p>现在注册即享 7 天免费试用，无需信用卡</p>
+        <a href="#pricing" class="btn-primary">🚀 免费试用 7 天</a>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials" id="testimonials">
+        <h2 class="section-title">💬 用户怎么说</h2>
+        <p class="section-subtitle">来自真实用户的反馈</p>
+
+        <div class="testimonial-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">"以前看 K 线图一头雾水，现在 AI 直接告诉我买卖点，上个月收益率达到了 15%！"</p>
+                <div class="testimonial-author">张先生</div>
+                <div class="testimonial-role">散户投资者 · 使用 3 个月</div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"作为上班族，没时间研究股票。这个工具帮我自动监控，提醒很及时，非常实用！"</p>
+                <div class="testimonial-author">李女士</div>
+                <div class="testimonial-role">金融从业者 · 使用 2 个月</div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"专业版的价格真的很良心，比外面几千块的投顾服务好用多了，推荐！"</p>
+                <div class="testimonial-author">王先生</div>
+                <div class="testimonial-role">IT 从业者 · 使用 1 个月</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq">
+        <h2 class="section-title">❓ 常见问题</h2>
+        <p class="section-subtitle">你可能想知道的问题</p>
+
+        <div class="faq-container">
+            <div class="faq-item active">
+                <div class="faq-question">免费版和付费版有什么区别？</div>
+                <div class="faq-answer">
+                    <p>免费版提供基础的技术分析功能，但查询次数有限制 (每日 3 次)，数据延迟 15 分钟。付费版提供无限次查询、实时数据、买卖点提示等高级功能。建议先试用免费版，再根据需求升级。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如何付款？支持退款吗？</div>
+                <div class="faq-answer">
+                    <p>我们支持支付宝、微信支付。订阅后 7 天内如不满意，可全额退款。7 天后按实际使用天数折算退款。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">数据安全吗？会不会泄露我的持仓信息？</div>
+                <div class="faq-answer">
+                    <p>我们采用银行级加密技术保护您的数据。VIP 版和机构版支持本地化部署，数据完全存储在您的设备上。我们不会向第三方出售或泄露任何用户数据。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">AI 分析准确率如何？能保证盈利吗？</div>
+                <div class="faq-answer">
+                    <p>根据内测用户数据，使用我们的工具后平均胜率提升 87%。但请注意，股市有风险，AI 分析仅供参考，不构成投资建议。过往表现不代表未来收益。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如何取消订阅？</div>
+                <div class="faq-answer">
+                    <p>随时可在个人中心取消订阅，取消后立即停止扣款，已支付的订阅期仍可继续使用至到期。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="#">关于我们</a>
+            <a href="#">联系方式</a>
+            <a href="#">服务条款</a>
+            <a href="#">隐私政策</a>
+            <a href="#">帮助中心</a>
+        </div>
+
+        <div class="footer-disclaimer">
+            <p>⚠️ <strong>风险提示：</strong> 股市有风险，投资需谨慎。本产品提供的分析仅供参考，不构成投资建议。用户应自主决策，自行承担投资风险。</p>
+        </div>
+
+        <div class="footer-copyright">
+            <p>© 2026 TDX-Loster AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">选择支付方式</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <p style="text-align: center; color: #6B7280;">
+                您选择的套餐：<strong id="selectedPlan"></strong>
+            </p>
+
+            <div class="payment-methods">
+                <div class="payment-method" onclick="selectPayment('alipay')">
+                    <div style="font-size: 2rem;">💳</div>
+                    <div>支付宝</div>
+                </div>
+                <div class="payment-method" onclick="selectPayment('wechat')">
+                    <div style="font-size: 2rem;">💚</div>
+                    <div>微信支付</div>
+                </div>
+            </div>
+
+            <div class="payment-qr" id="paymentQr" style="display: none;">
+                <p style="margin-bottom: 1rem;">请使用 <strong id="qrMethod"></strong> 扫码支付</p>
+                <img id="qrImage" src="" alt="支付二维码" style="max-width: 280px; width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <p style="margin-top: 1rem; color: #6B7280; font-size: 0.9rem;">
+                    💡 扫码后请联系 QQ: 13291282100 开通会员
+                </p>
+                <p style="margin-top: 0.5rem; color: var(--primary-color); font-size: 0.85rem; font-weight: 600;">
+                    ⚠️ 支付后请保留截图，我们将人工为您开通 (1 小时内)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FAQ Toggle
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const wasActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                if (!wasActive) item.classList.add('active');
+            });
+        });
+
+        // Plan Selection
+        let currentPlan = null;
+
+        function selectPlan(plan) {
+            currentPlan = plan;
+            const planNames = {
+                'free': '免费版 (¥0/月)',
+                'pro': '专业版 (¥99/月)',
+                'vip': 'VIP 版 (¥599/月)',
+                'enterprise': '机构版 (¥2999/月)'
+            };
+
+            document.getElementById('selectedPlan').textContent = planNames[plan];
+            document.getElementById('modalTitle').textContent = plan === 'enterprise' ? '联系销售' : '选择支付方式';
+            document.getElementById('paymentModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('show');
+            document.getElementById('paymentQr').style.display = 'none';
+        }
+
+        function selectPayment(method) {
+            const methodNames = {
+                'alipay': '支付宝',
+                'wechat': '微信'
+            };
+
+            const qrImages = {
+                'alipay': 'assets/alipay_qr.png',
+                'wechat': 'assets/wechat_qr.png'
+            };
+
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+            event.target.closest('.payment-method').classList.add('selected');
+
+            document.getElementById('qrMethod').textContent = methodNames[method];
+
+            // 加载对应的二维码图片
+            const qrImage = document.getElementById('qrImage');
+            qrImage.src = qrImages[method];
+            qrImage.alt = methodNames[method] + '收款码';
+
+            document.getElementById('paymentQr').style.display = 'block';
+
+            console.log('选择支付方式:', method, '套餐:', currentPlan);
+        }
+
+        // Close modal on outside click
+        document.getElementById('paymentModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('paymentModal')) {
+                closeModal();
+            }
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

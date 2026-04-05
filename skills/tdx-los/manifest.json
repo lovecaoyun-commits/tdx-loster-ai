@@ -1,0 +1,37 @@
+{
+  "name": "tdx-los",
+  "version": "1.0.0",
+  "description": "通达信股票数据查询与分析技能",
+  "author": "LobsterAI",
+  "keywords": ["股票", "通达信", "行情", "K 线", "金融", "trading", "stock"],
+  "triggers": [
+    "股票行情",
+    "股价查询",
+    "K 线数据",
+    "技术分析",
+    "股票信息",
+    "市值查询",
+    "市盈率",
+    "涨停板",
+    "跌停板",
+    "板块分析",
+    "预警设置"
+  ],
+  "capabilities": [
+    "real-time-quote",
+    "kline-data",
+    "stock-info",
+    "market-analysis",
+    "technical-indicator",
+    "price-alert"
+  ],
+  "endpoints": {
+    "api": "http://localhost:8000/api",
+    "websocket": "ws://localhost:8000/ws"
+  },
+  "settings": {
+    "tdx_path": "D:/Tdx64",
+    "timeout": 60000,
+    "refresh_interval": 5
+  }
+}
